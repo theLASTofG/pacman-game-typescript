@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pac-Man Game - TypeScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .game-wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .game-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #startBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #startBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #pauseBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #pauseBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        #resetBtn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        #resetBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            color: #555;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .keyboard-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .control-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .control-key {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-wrapper {
+                gap: 20px;
+            }
+
+            canvas {
+                max-width: 100%;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Pac-Man Game</h1>
+        <p class="subtitle">TypeScript Web Version</p>
+
+        <div class="game-wrapper">
+            <div class="game-section">
+                <canvas id="gameCanvas" width="400" height="400"></canvas>
+                
+                <div class="controls">
+                    <button id="startBtn">▶️ Iniciar</button>
+                    <button id="pauseBtn" disabled>⏸️ Pausar</button>
+                    <button id="resetBtn">🔄 Resetar</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Pontuação:</span>
+                        <span class="stat-value" id="score">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Nível:</span>
+                        <span class="stat-value" id="level">1</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Vidas:</span>
+                        <span class="stat-value" id="lives">3</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>📋 Como Jogar</h3>
+                <p><strong>Objetivo:</strong> Colete todas as bolinhas amarelas (pellets) enquanto desvia dos fantasmas!</p>
+                
+                <p><strong>Controles:</strong></p>
+                <div class="keyboard-controls">
+                    <div class="control-item">
+                        <span class="control-key">⬆️ W</span> - Mover para cima
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">⬇️ S</span> - Mover para baixo
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">⬅️ A</span> - Mover para esquerda
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">➡️ D</span> - Mover para direita
+                    </div>
+                </div>
+
+                <p style="margin-top: 15px;"><strong>Regras:</strong></p>
+                <ul style="margin-left: 20px; color: #555;">
+                    <li>Cada pellet coletado = 10 pontos</li>
+                    <li>Nível completo = 100 pontos bônus</li>
+                    <li>Colida com fantasma = perde uma vida</li>
+                    <li>3 vidas no total</li>
+                    <li>Fantasmas ficam mais rápidos a cada nível</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>🎨 Cores:</strong></p>
+                <ul style="margin-left: 20px; color: #555;">
+                    <li>🟡 Amarelo = Pac-Man (você)</li>
+                    <li>🔴 Vermelho = Fantasma 1</li>
+                    <li>🩷 Rosa = Fantasma 2</li>
+                    <li>🔵 Ciano = Fantasma 3</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script compilado do TypeScript -->
+    <script src="game.js"></script>
+</body>
+</html>
